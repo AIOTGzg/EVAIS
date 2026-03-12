@@ -33,4 +33,7 @@
 *   **`detection_sne.py`**: 特征分布可视化脚本。使用 **t-SNE (t-Distributed Stochastic Neighbor Embedding)** 算法，将高维特征降维并生成聚类散点图，用于验证模型特征提取的有效性和类间区分度。
 *   **`get_attention_map.py`**: 结果可视化脚本。用于生成模型在自建数据集上的 **CAM 图**，直观展示模型在判断疲劳状态时的视觉关注点。
 
-目前该项目正在期刊the Visual Computer投稿中
+## 📌 论文关联：此代码库包含论文的官方实现
+“MAF: A Multi-Attention Fusion Framework for Robust Drowsy Driving Detection Under Challenging Visual Conditions”
+正在投稿至The Visual Computer。
+如果您使用此代码，请在发表时引用该论文。
