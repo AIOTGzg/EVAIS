@@ -28,13 +28,6 @@ terms of each upstream project when using or redistributing this software.
 - [Grounded-Segment-Anything (Grounded-SAM)](https://github.com/IDEA-Research/Grounded-Segment-Anything): reference integration and model usage
 - [GroundingDINO](https://github.com/IDEA-Research/GroundingDINO): open-vocabulary object detection
 - [Segment Anything (SAM)](https://github.com/facebookresearch/segment-anything): image segmentation
-- [PyTorch](https://github.com/pytorch/pytorch): tensor computation and model runtime
-- [TorchVision](https://github.com/pytorch/vision): vision utilities and model support
-- [OpenCV](https://github.com/opencv/opencv): image processing
-- [Pygame](https://github.com/pygame/pygame): runtime visualization
-- [NumPy](https://github.com/numpy/numpy): numerical computation
-- [Pillow](https://github.com/python-pillow/Pillow): image I/O
-- [Requests](https://github.com/psf/requests): HTTP client support
 
 The VLM endpoint used by the example configuration is DashScope (an external
 API service, not bundled with this repository).
