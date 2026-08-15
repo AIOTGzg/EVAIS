@@ -1,0 +1,35 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Generated experiment artifacts
+results/
+main/results/
+main/results_*/
+*.log
+
+# Large assets are distributed separately
+data/
+models/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

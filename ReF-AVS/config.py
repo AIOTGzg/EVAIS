@@ -1,0 +1,41 @@
+import os
+
+
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
+
+
+WORLD_BOUNDS = (-200, 200, -200, 200, 0, 100)
+GRID_RESOLUTION = 2.0
+
+
+PLANNING_INTERVAL = 5
+VISUALIZATION_INTERVAL = 30
+
+
+VLM_API_BASE_URL = os.getenv(
+    "VLM_API_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"
+)
+VLM_API_MODEL = os.getenv("VLM_API_MODEL", "qwen3-vl-plus")
+VLM_API_TIMEOUT = int(os.getenv("VLM_API_TIMEOUT", "120"))
+VLM_API_MAX_RETRIES = int(os.getenv("VLM_API_MAX_RETRIES", "3"))
+VLM_MAX_NEW_TOKENS = 1024
+VLM_TEMPERATURE = 0.2
+LLM_CACHE_SIZE = 128
+
+
+UNCERTAINTY_DECAY_ALPHA = 0.01
+
+
+EXPLORATION_THRESHOLD = 0.2
+
+
+ACTIONS = ["FORWARD", "BACKWARD", "LEFT", "RIGHT", "UP", "DOWN", "STOP"]
+STEP_SIZE = 5.0
+
+
+CAMERA_FOV = 90.0
+VIEW_RANGE = 50.0
+
+
+DEBUG_MODE = True
+SAVE_INTERMEDIATE_RESULTS = True

@@ -1,0 +1,10 @@
+numpy
+opencv-python
+Pillow
+pygame
+requests
+torch
+torchvision
+
+# GroundingDINO and Segment Anything are installed from their upstream repos;
+# see README.md for the commands and required model checkpoints.
