@@ -1,6 +1,6 @@
-# ReF-AVS
+# EVAIS
 
-ReF-AVS is a UAV visual search program. It combines reference-image reasoning,
+EVAIS (Evidence-driven Reasoning for Aerial Visual Instance Search) is a UAV visual search program. It combines reference-image reasoning,
 open-vocabulary perception, spatial mapping, autonomous navigation, and visual
 target verification.
 
@@ -21,7 +21,7 @@ Set the variables shown in `.env.example`, including `DASHSCOPE_API_KEY`.
 
 ## External open-source projects
 
-ReF-AVS uses the following open-source projects. Please follow the license
+EVAIS uses the following open-source projects. Please follow the license
 terms of each upstream project when using or redistributing this software.
 
 - [CARLA](https://github.com/carla-simulator/carla): simulator and Python API
@@ -61,22 +61,22 @@ Place this repository inside the CARLA installation's `PythonAPI` directory:
 ```text
 CARLA/
   PythonAPI/
-    ReF-AVS/
+    EVAIS/
 ```
 
 Then run:
 
 ```bash
 python launch_simulator.py --no-launch -m Town01
-python main/run_ref_avs.py --dataset data/CW-AVIS --results results
+python main/run_evais.py --dataset data/CW-AVIS --results results
 ```
 
 Optional filters:
 
 ```bash
-python main/run_ref_avs.py --dataset data/CW-AVIS --town Town01
-python main/run_ref_avs.py --dataset data/CW-AVIS --start-index 10
-python main/run_ref_avs.py --dataset data/CW-AVIS --skip-night
+python main/run_evais.py --dataset data/CW-AVIS --town Town01
+python main/run_evais.py --dataset data/CW-AVIS --start-index 10
+python main/run_evais.py --dataset data/CW-AVIS --skip-night
 ```
 
 ## License

@@ -162,7 +162,7 @@ def _load_engine(main_root: Path):
         if module_dir not in sys.path:
             sys.path.insert(0, module_dir)
     spec = importlib.util.spec_from_file_location(
-        "ref_avs_search_engine", str(engine_path)
+        "evais_search_engine", str(engine_path)
     )
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load engine: {engine_path}")
@@ -846,7 +846,7 @@ def main(
             _apply_target_globals(engine, task)
             for name, value in engine_overrides.items():
                 setattr(engine, name, value)
-            test = engine.ReFAVS()
+            test = engine.EVAIS()
 
             if shared_gsam is not None:
                 test._gsam_detector = shared_gsam
@@ -1125,7 +1125,7 @@ def main(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run ReF-AVS on a CW-AVIS dataset.")
+    parser = argparse.ArgumentParser(description="Run EVAIS on a CW-AVIS dataset.")
     parser.add_argument("--dataset", type=Path, default=CW_AVIS_DIR)
     parser.add_argument("--results", type=Path, default=REPO_ROOT / "results")
     parser.add_argument("--town")

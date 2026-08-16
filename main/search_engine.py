@@ -436,7 +436,7 @@ def _extract_json(text: str) -> str:
     return text
 
 
-class ReFAVS:
+class EVAIS:
     def __init__(self):
         self.client = None
         self.world = None
@@ -1540,7 +1540,7 @@ class ReFAVS:
         obj_match = re.search(r"\{[^{}]*\}", cleaned)
         if obj_match and obj_match.group(0) not in candidates:
             candidates.insert(0, obj_match.group(0))
-        repaired = ReFAVS._repair_truncated_json(cleaned)
+        repaired = EVAIS._repair_truncated_json(cleaned)
         if repaired and repaired not in candidates:
             candidates.append(repaired)
         repaired_quote = repaired.replace("'", '"')
@@ -1963,7 +1963,7 @@ class ReFAVS:
         n = len(images)
         if n == 0:
             return canvas
-        rows, cols = ReFAVS._pick_grid_layout(n, canvas_w, canvas_h, gap)
+        rows, cols = EVAIS._pick_grid_layout(n, canvas_w, canvas_h, gap)
         cell_w = (canvas_w - (cols + 1) * gap) // cols
         cell_h = (canvas_h - (rows + 1) * gap) // rows
         if cell_w <= 0 or cell_h <= 0:
@@ -5238,7 +5238,7 @@ class ReFAVS:
 
     def setup(self):
         print("=" * 60)
-        print("ReF-AVS")
+        print("EVAIS")
         print("=" * 60)
         self.uav_trajectory = []
         self._reset_mission_clock()
@@ -5252,7 +5252,7 @@ class ReFAVS:
         self.display = pygame.display.set_mode(
             (WINDOW_W, WINDOW_H), pygame.HWSURFACE | pygame.DOUBLEBUF
         )
-        pygame.display.set_caption("ReF-AVS")
+        pygame.display.set_caption("EVAIS")
         self.clock = pygame.time.Clock()
         self.font_title = pygame.font.Font(None, TITLE_FONT_SIZE)
         self.font_legend = pygame.font.Font(None, 20)
@@ -5320,7 +5320,7 @@ class ReFAVS:
             f"{' + ' + str(n_aux) + '张ClearNoon辅助' if n_aux else ''})并加载GSAM..."
         )
         if not TARGET_NAME or not TARGET_IMAGE_FILES:
-            raise RuntimeError("ReF-AVS需要由target.json注入目标名称和参考图片")
+            raise RuntimeError("EVAIS需要由target.json注入目标名称和参考图片")
         print(f"  目标名称: {TARGET_NAME}")
         print(f"  场景提示: {TARGET_SCENE_HINT}")
         image_paths = []
@@ -7440,6 +7440,6 @@ class ReFAVS:
 
 
 if __name__ == "__main__":
-    test = ReFAVS()
+    test = EVAIS()
     test.setup()
     test.run()
