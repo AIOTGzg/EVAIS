@@ -4,6 +4,8 @@ EVAIS (Evidence-driven Reasoning for Aerial Visual Instance Search) is a UAV vis
 open-vocabulary perception, spatial mapping, autonomous navigation, and visual
 target verification.
 
+![EVAIS search and verification workflow](Fig.jpg)
+
 ## Requirements
 
 - Python 3.10
