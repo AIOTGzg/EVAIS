@@ -1,65 +1,65 @@
-# EVAIS
+# EVAIS：证据驱动的空中视觉实例搜索框架
 
-**Evidence-driven Reasoning Framework for Aerial Visual Instance Search**
+**城镇环境下的无人机自主视觉实例搜索：跨天气评测基准集 CW-AVIS 与证据驱动推理框架 EVAIS**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![许可证：MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
-[![Dataset](https://img.shields.io/badge/Dataset-CW--AVIS-blue)](https://huggingface.co/datasets/Zoith/CW-AVIS)
+[![数据集](https://img.shields.io/badge/Dataset-CW--AVIS-blue)](https://huggingface.co/datasets/Zoith/CW-AVIS)
 
-EVAIS is the official implementation of the paper *城镇环境下的无人机自主视觉实例搜索：跨天气评测基准集 CW-AVIS 与证据驱动推理框架 EVAIS* (Autonomous Aerial Visual Instance Search in Urban Environments: Cross-Weather Benchmark CW-AVIS and Evidence-driven Reasoning Framework EVAIS).
+EVAIS 是论文《城镇环境下的无人机自主视觉实例搜索：跨天气评测基准集 CW-AVIS 与证据驱动推理框架 EVAIS》的官方开源实现。
 
-Given reference images captured at the target site and a text description, EVAIS enables a UAV to search an unknown urban environment, distinguish the specified instance from visually similar objects, and submit its estimated location. The framework combines open-vocabulary detection (Grounding DINO + SAM), asynchronous vision-language reasoning (Qwen3-VL-Plus), a spatial evidence field, and multi-view active verification in the CARLA simulator.
+给定在目标所在地拍摄的参考图像和文本描述，EVAIS 使无人机能够在未知城镇环境中自主搜索、从外观相似的物体中辨认指定实例，并提交估计的目标位置。框架结合开放词汇检测（Grounding DINO + SAM）、异步视觉-语言推理（Qwen3-VL-Plus）、实例证据场与多视角主动验证，在 CARLA 仿真环境中运行。
 
-![EVAIS search and verification process](assets/evais_search_process.jpg)
+![EVAIS 搜索与验证过程](assets/evais_search_process.jpg)
 
-## Highlights
+## 主要特点
 
-- **Cross-weather benchmark (CW-AVIS):** 6 urban towns, 61 target instances, 2,470 reference images under 21 weather/lighting conditions, 1,093 instance configurations and 3,279 search tasks. The weather/lighting of reference capture and search execution can be configured independently.
-- **Asynchronous dual-path perception:** open-vocabulary detection runs continuously while VLM reasoning is executed asynchronously on selected keyframes, so the UAV keeps flying during inference.
-- **Evidence-driven navigation:** an Instance Evidence Field (IEF) accumulates instance evidence in 3D, and a Residual Observation Field (ROF) tracks where further observation is needed; both guide waypoint selection.
-- **Active verification and rejection memory (AVRM):** the UAV observes a candidate from multiple views to verify its identity, and records rejected candidates to suppress repeated tracking.
-- **Evaluation metrics:** SR, SPL, ST and AUC for both individual tasks and aggregated results.
+- **跨天气评测基准集（CW-AVIS）：** 包含 6 个城镇场景、61 个目标实例、21 种天气与光照条件下的 2,470 张参考图像、1,093 个实例配置和 3,279 个搜索任务。参考图像采集时的天气与搜索执行时的天气可以分别设定。
+- **异步双通路感知：** 开放词汇检测持续运行，VLM 推理在选定关键帧上异步执行，使无人机在推理期间仍能继续飞行。
+- **证据驱动的导航：** 实例证据场（IEF）在三维体素中累积实例证据，探索需求场（ROF）记录仍需补充观测的区域，两者共同引导航点选择。
+- **主动验证与否决记录（AVRM）：** 无人机从多个方位观察候选物体以核对其身份，并记录未通过验证的候选位置，抑制对已排除物体的重复追踪。
+- **评测指标：** 提供单任务与汇总的 SR、SPL、ST 和 AUC 指标。
 
-### Results at a glance
+### 主要结果
 
-Overall results reported in the paper on CW-AVIS:
+论文在 CW-AVIS 上报告的总体结果如下：
 
-| Method | SR (%) | SPL (%) | ST (s) | AUC (%) |
+| 方法 | SR（%） | SPL（%） | ST（s） | AUC（%） |
 |---|---:|---:|---:|---:|
 | EVAIS | **59.4** | **48.7** | **43.5** | **52.5** |
-| Strongest baseline (PRPSearcher) | 48.8 | 36.9 | 53.0 | 41.9 |
+| 最强基线方法（PRPSearcher） | 48.8 | 36.9 | 53.0 | 41.9 |
 
-EVAIS improves SR by 21.7% and reduces ST by 17.9% relative to the strongest baseline.
+与最强基线方法相比，EVAIS 的成功率相对提高了 21.7%，平均搜索时间缩短了 17.9%。
 
-## Method overview
+## 方法概述
 
-![EVAIS architecture](assets/evais_architecture.jpg)
+![EVAIS 系统架构](assets/evais_architecture.jpg)
 
-- **OVDP (Open-Vocabulary Detection Path):** the VLM generates weighted detection phrases from the reference information; Grounding DINO detects candidates and SAM segments their masks, which are back-projected to the world frame.
-- **VRGP (Vision-Language Model Reasoning and Grounding Path):** the VLM asynchronously locates plausible instances and landmarks in keyframes; results are written back using the pose and depth captured with the frame.
-- **IEF / ROF:** evidence is accumulated in voxels and grouped into candidate clusters; the ROF records residual observation demand and drives exploration when no candidate is worth tracking.
-- **AVRM:** a candidate is verified from multiple orbit views; failed candidates are stored in a rejection memory that clears and blocks evidence in the rejection ball.
+- **OVDP（开放词汇检测通路）：** VLM 根据参考信息生成带权重的检测短语；Grounding DINO 检测候选物体，SAM 分割对应掩码，再反投影到世界坐标系。
+- **VRGP（视觉-语言模型推理定位通路）：** VLM 异步地在关键帧中定位可能的实例和相关地物，推理结果按拍摄该帧时的位姿与深度写回。
+- **IEF / ROF：** 实例证据在体素中累积并划分为候选簇；探索需求场记录剩余观测需求，在没有值得追踪的候选物体时引导探索。
+- **AVRM：** 从多个环绕视角验证候选物体；未通过验证的候选被记入否决记录，框架清除并阻止该否决范围内的后续证据写入。
 
-## Repository structure
+## 仓库结构
 
-| File | Description |
+| 文件 | 说明 |
 |---|---|
-| `run_evais.py` | Batch entry point: task selection, execution and result writing |
-| `benchmark.py` | CW-AVIS loading, task selection, evaluation and summary metrics |
-| `search_engine.py` | EVAIS decision loop, call/time budgets, asynchronous keyframes, verification |
-| `maps.py` | IEF accumulation, ROF updates, candidate clustering, exploration gain, rejection mask |
-| `grounded_sam.py` | Grounding DINO detector and shared SAM segmentation wrapper |
-| `vlm.py` | Qwen3-VL-Plus client for phrase generation, keyframe grounding and orbit verification |
-| `geometry.py` | Pose transforms, depth decoding, back-projection, visibility and orbit viewpoints |
-| `simulator.py` | CARLA world, synchronized RGB/depth sensors and UAV motion |
-| `config.py`, `params.example.json` | Public task constants, private parameters and validation |
-| `assets/` | Figures used in this README |
+| `run_evais.py` | 批量入口：任务选择、任务执行与结果写入 |
+| `benchmark.py` | CW-AVIS 数据加载、任务选择、评测与汇总指标 |
+| `search_engine.py` | EVAIS 决策循环、调用与时间预算、异步关键帧、主动验证 |
+| `maps.py` | IEF 证据累积、ROF 更新、候选簇划分、探索增益与否决掩码 |
+| `grounded_sam.py` | Grounding DINO 检测器与共用 SAM 分割接口 |
+| `vlm.py` | Qwen3-VL-Plus 接口：短语生成、关键帧定位与环绕验证 |
+| `geometry.py` | 位姿变换、深度解码、反投影、可见性判断与环绕视点 |
+| `simulator.py` | CARLA 世界、同步 RGB/深度传感器与无人机运动 |
+| `config.py`、`params.example.json` | 公开任务常量、私有参数与参数校验 |
+| `assets/` | 本 README 使用的配图 |
 
-## Installation
+## 安装
 
-### 1. Python environment
+### 1. Python 环境
 
-Python 3.10 is recommended. Install a PyTorch build matching your CUDA version, then:
+建议使用 Python 3.10。请先安装与本机 CUDA 版本匹配的 PyTorch，然后执行：
 
 ```bash
 pip install -r requirements.txt
@@ -67,40 +67,40 @@ pip install git+https://github.com/IDEA-Research/GroundingDINO.git
 pip install git+https://github.com/facebookresearch/segment-anything.git
 ```
 
-Grounding DINO and Segment Anything should be installed according to their upstream instructions. Grounding DINO additionally requires its own dependencies (for example `supervision`, `transformers` and `timm`) and a BERT text encoder; make sure they are available in the environment.
+Grounding DINO 与 Segment Anything 请按其官方仓库说明安装。Grounding DINO 还需要自身的依赖（如 `supervision`、`transformers`、`timm`）以及 BERT 文本编码器，请确保运行环境中已准备好。
 
 ### 2. CARLA
 
-Install CARLA (0.9.x) from [carla-simulator/carla](https://github.com/carla-simulator/carla) and make the CARLA Python API importable, for example:
+从 [carla-simulator/carla](https://github.com/carla-simulator/carla) 安装 CARLA（0.9.x），并确保 CARLA 的 Python API 可以导入，例如：
 
 ```bash
 export PYTHONPATH=$CARLA_ROOT/PythonAPI/carla:$PYTHONPATH
 ```
 
-Start the CARLA server before running EVAIS. The simulator connects to `--host`/`--port`, switches to the task's town when needed, enables synchronous mode, and restores the world settings and weather after each task.
+运行 EVAIS 前需要先启动 CARLA 服务端。仿真器会连接 `--host`/`--port`，在需要时切换到任务对应的城镇，启用同步模式，并在每个任务结束后恢复世界设置与天气。
 
-### 3. Model checkpoints and Grounding DINO config
+### 3. 模型权重与 Grounding DINO 配置
 
-Place the following checkpoints in a weights directory (or set `REF_AVS_WEIGHTS_DIR`):
+将以下权重文件放入权重目录（或通过 `REF_AVS_WEIGHTS_DIR` 指定）：
 
 ```text
 groundingdino_swint_ogc.pth
 sam_vit_h_4b8939.pth
 ```
 
-Pass the Grounding DINO Swin-T config with `--dino-config`, for example:
+通过 `--dino-config` 传入 Grounding DINO 的 Swin-T 配置文件，例如：
 
 ```text
 GroundingDINO/groundingdino/config/GroundingDINO_SwinT_OGC.py
 ```
 
-### 4. CW-AVIS dataset
+### 4. CW-AVIS 数据集
 
-Download CW-AVIS from Hugging Face:
+从 Hugging Face 下载 CW-AVIS：
 
 https://huggingface.co/datasets/Zoith/CW-AVIS
 
-Extract it to `data/CW-AVIS` or set `REF_AVS_DATASET_DIR`. The expected layout is:
+解压到 `data/CW-AVIS`，或通过 `REF_AVS_DATASET_DIR` 指定其路径。目录结构如下：
 
 ```text
 CW-AVIS/
@@ -117,55 +117,55 @@ CW-AVIS/
   targets_Town10HD/
 ```
 
-Each `target.json` contains the target id and name, scene description, annotated target position, initial poses for `easy`/`medium`/`hard`, and the number of reference images per weather.
+每个 `target.json` 包含目标编号与名称、场景描述、目标标注位置、`easy`/`medium`/`hard` 三个难度的初始位姿，以及各天气下的参考图像数量。
 
-### 5. VLM API
+### 5. VLM 接口
 
-EVAIS uses Qwen3-VL-Plus through the Alibaba Cloud DashScope API. Set:
+EVAIS 通过阿里云百炼平台的 DashScope 接口调用 Qwen3-VL-Plus。请设置环境变量：
 
 ```bash
 export DASHSCOPE_API_KEY=your_key_here
 ```
 
-Reference images, the target description, selected observations and orbit collages are sent to DashScope during a run. Do not run the code on data that may not be sent to this external service.
+运行过程中，参考图像、目标描述、选中的观测图像以及环绕验证拼图会发送至 DashScope。请勿将不允许发送至该外部服务的数据用于运行。
 
-### 6. Parameters
+### 6. 参数配置
 
-Copy `params.example.json` to a private file (for example `params.json`) and fill in every field. `null` in the template means the value must be supplied by the user. Keep the private file out of version control; `params.json` is already ignored by `.gitignore`.
+将 `params.example.json` 复制为私有配置文件（例如 `params.json`），并填写所有字段。模板中的 `null` 表示该值必须由运行者提供。请勿将私有配置文件提交到版本库；`.gitignore` 已忽略 `params.json`。
 
-The public task constants are fixed in `config.py`: 1280 × 720 images, 300 s time limit, 30 VLM calls and 12 m/s nominal cruise speed. `delta` is used only by the evaluator to decide whether the submitted position is within the allowed horizontal error.
+公开任务常量固定在 `config.py` 中：1280 × 720 图像、300 秒任务时间上限、30 次 VLM 调用上限以及 12 m/s 的常规仿真速度。`delta` 仅由评测器用于判断提交位置的水平误差是否在允许范围内。
 
-| Parameter | Meaning |
+| 参数 | 含义 |
 |---|---|
-| `rho`, `k` | Evidence accumulation exponent and revisit-suppression exponent (positive) |
-| `alpha`, `beta` | Weights of the strongest voxel and mean voxel in candidate utility (non-negative, sum to 1) |
-| `tau_E`, `tau_U`, `tau_V`, `tau_f` | Clustering, tracking, verification-trigger and final match thresholds |
-| `R_orbit`, `n_orbit`, `n_min`, `r_H` | Orbit radius, number of orbit views, minimum centered views, 3D rejection radius |
-| `delta` | Horizontal submission tolerance used by the evaluator (metres) |
-| `temperature`, `phrase_tokens`, `locate_tokens`, `verify_tokens` | VLM temperature and output-token limits |
-| `box_threshold`, `text_threshold` | Grounding DINO box and text thresholds |
-| `keyframe_m`, `keyframe_deg` | Keyframe displacement and orientation-change thresholds |
-| `center_fraction` | Central rectangle fraction used to decide whether a candidate is centered in an orbit tile |
-| `voxel_m`, `map_half_cells`, `connectivity` | Voxel size, half-size of the horizontal grid and 3D adjacency (6, 18 or 26) |
-| `ground_z`, `coverage_samples`, `coverage_drop` | Reference-plane height, coverage subsampling and demand drop for full coverage |
-| `near_m`, `far_m`, `fov_deg`, `pitch_deg` | Depth range, camera horizontal FOV and exploration pitch |
-| `cruise_z`, `explore_m`, `headings` | Exploration altitude, candidate step distance and number of headings |
-| `standoff_m`, `track_height_m`, `orbit_height_m` | Tracking standoff and heights for tracking/orbit views |
-| `step_s` | CARLA fixed time step in seconds |
+| `rho`、`k` | 证据累积指数与重访抑制指数（正数） |
+| `alpha`、`beta` | 候选簇效用中最高体素分数与平均体素分数的权重（非负，和为 1） |
+| `tau_E`、`tau_U`、`tau_V`、`tau_f` | 成簇、追踪、验证触发与最终匹配阈值 |
+| `R_orbit`、`n_orbit`、`n_min`、`r_H` | 环绕半径、环绕视图数、最少居中视图数与三维否决半径 |
+| `delta` | 评测器判定提交位置是否成功时使用的水平误差容限（米） |
+| `temperature`、`phrase_tokens`、`locate_tokens`、`verify_tokens` | VLM 生成温度与各类调用的输出令牌上限 |
+| `box_threshold`、`text_threshold` | Grounding DINO 的检测框阈值与文本阈值 |
+| `keyframe_m`、`keyframe_deg` | 关键帧的位移与朝向变化阈值 |
+| `center_fraction` | 判定候选物体在环绕视图中是否居中的中心矩形比例 |
+| `voxel_m`、`map_half_cells`、`connectivity` | 体素边长、水平网格半宽与三维邻接方式（6、18 或 26） |
+| `ground_z`、`coverage_samples`、`coverage_drop` | 探索参考平面高度、覆盖采样数与全覆盖时的需求下降量 |
+| `near_m`、`far_m`、`fov_deg`、`pitch_deg` | 有效深度范围、相机水平视场角与探索俯仰角 |
+| `cruise_z`、`explore_m`、`headings` | 探索高度、备选航点距离与候选方向数 |
+| `standoff_m`、`track_height_m`、`orbit_height_m` | 追踪水平间距、追踪与环绕相对候选点的高度 |
+| `step_s` | CARLA 固定时间步长（秒） |
 
-## Usage
+## 使用方法
 
-### Inspect the dataset
+### 查看数据集
 
-The following command only reads metadata and file names; it does not require CARLA, model weights or an API key:
+以下命令只读取元数据与文件名，不需要 CARLA、模型权重或 API Key：
 
 ```bash
 python run_evais.py --inspect --dataset data/CW-AVIS
 ```
 
-### Run a single task
+### 运行单个任务
 
-Use a fresh results directory for each run:
+每次运行请使用新的结果目录：
 
 ```bash
 python run_evais.py \
@@ -179,69 +179,69 @@ python run_evais.py \
   --reference-weather "Clear Noon" --search-weather "Wet Night"
 ```
 
-### Task selection
+### 任务筛选
 
-A search task is defined by a target instance, its reference-image weather, a difficulty and the search weather. `--search-weather` is required for an actual run; the other filters are optional:
+一个搜索任务由目标实例、参考图像采集天气、任务难度与搜索执行天气共同确定。实际运行必须指定 `--search-weather`，其余筛选参数可选：
 
-| Option | Description |
+| 参数 | 说明 |
 |---|---|
-| `--town Town01` | Restrict to one town |
-| `--target 101` | Restrict to one target instance |
-| `--reference-weather "Clear Noon"` | Restrict to reference images captured under one weather |
-| `--search-weather "Wet Night"` | Weather used during search (required) |
-| `--difficulty easy` | Restrict to one difficulty (`easy`, `medium` or `hard`) |
+| `--town Town01` | 只运行指定城镇的任务 |
+| `--target 101` | 只运行指定目标实例的任务 |
+| `--reference-weather "Clear Noon"` | 只运行参考图像在指定天气下采集的任务 |
+| `--search-weather "Wet Night"` | 搜索执行时的天气（实际运行必填） |
+| `--difficulty easy` | 只运行指定难度的任务（`easy`、`medium` 或 `hard`） |
 
-If no filters are given, all tasks for the specified search weather are run. Use `--inspect` together with `--search-weather` and filters to check the number of selected tasks before running.
+不指定筛选参数时，将运行该搜索天气下的全部任务。可配合 `--inspect`、`--search-weather` 与筛选参数，在正式运行前核对选中的任务数量。
 
-### Outputs
+### 输出与指标
 
-- `episodes.jsonl`: one JSON record per task, including `SR`, `SPL`, `ST`, `AUC`, `length_m`, `reason`, `calls`, `submitted_xyz`, `final_xyz`, town, target, difficulty and both weather conditions.
-- `summary.json`: task count, per-difficulty averages, overall averages, per-weather SR and the cumulative success curve `F`.
+- `episodes.jsonl`：每个任务一行 JSON，包含 `SR`、`SPL`、`ST`、`AUC`、`length_m`、`reason`、`calls`、`submitted_xyz`、`final_xyz`，以及城镇、目标、难度、参考天气和搜索天气。
+- `summary.json`：任务数量、各难度平均值、总体平均值、各天气组合的 SR 以及累计成功率曲线 `F`。
 
-Metrics:
+指标定义：
 
-- **SR**: fraction of tasks that stop within the budget and submit a position within `delta` of the annotated target.
-- **SPL**: success weighted by the ratio of the start-to-target horizontal distance `d0` to the actual flight length `L`; the orbit flight is included in `L`.
-- **ST**: mean elapsed search time in seconds over all tasks (including failures).
-- **AUC**: mean of `S_i * (1 - T_i / 300)` over all tasks; it rewards both success and early completion.
+- **SR：** 在预算内主动停止并提交位置，且提交位置与目标标注位置的水平距离不超过 `delta` 的任务比例。
+- **SPL：** 以起点至目标标注位置的水平直线距离 `d0` 与实际航程 `L` 的比值对成功任务加权；`L` 包含环绕验证时的飞行距离。
+- **ST：** 全部任务（包括失败任务）的平均搜索耗时，单位为秒。
+- **AUC：** 全部任务上 `S_i * (1 - T_i / 300)` 的平均值，同时反映成功率与成功任务的完成速度。
 
-## Results
+## 结果
 
-![Cumulative success curves](assets/evais_auc_curves.jpg)
+![累计成功率曲线](assets/evais_auc_curves.jpg)
 
-*Illustrative cumulative success curves derived from the reported summary metrics; see the paper for the complete tables and analysis.*
+*根据论文汇总指标绘制的累计成功率示意曲线，完整表格与分析见论文。*
 
-## Implementation notes
+## 实现约定
 
-- Coordinates follow CARLA's convention: X forward, Y right, Z up. The camera optical center is treated as the UAV position; the horizontal grid is centered at the start pose.
-- A mask contributes at most once to each voxel. Evidence writes are checked against the current rejection memory; rejected regions are cleared and blocked for the rest of the task.
-- The call budget covers phrase generation, asynchronous keyframe grounding and orbit verification; the last available call is reserved for verification. Time and call limits are enforced per task.
-- The search policy only receives the reference information and onboard observations; the annotated target position is used by the evaluator only.
+- 坐标采用 CARLA 约定：X 向前、Y 向右、Z 向上。以相机光心作为无人机位置，水平网格以起点为中心。
+- 一个掩码对同一体素至多写入一次。写入证据前查询当前任务的否决记录；被否决的区域在任务剩余时间内被清除并阻止写入。
+- 调用预算涵盖短语生成、异步关键帧定位与环绕验证；最后一次调用留给验证。时间与调用上限按单个任务计算。
+- 搜索策略只接收参考信息与机载观测；目标标注位置仅供评测器使用。
 
-## License and acknowledgements
+## 许可证与致谢
 
-This project is released under the [MIT License](LICENSE). It builds on and uses the following open-source projects; please follow their licenses:
+本项目采用 [MIT 许可证](LICENSE)。项目使用或参考了以下开源项目，请遵守各自的许可证：
 
 - [CARLA](https://github.com/carla-simulator/carla)
 - [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO)
 - [Segment Anything](https://github.com/facebookresearch/segment-anything)
 - [Grounded-Segment-Anything](https://github.com/IDEA-Research/Grounded-Segment-Anything)
 
-Qwen3-VL-Plus is accessed through the Alibaba Cloud DashScope API and is not bundled with this repository. The CW-AVIS dataset is distributed through Hugging Face; see its dataset card for license terms.
+Qwen3-VL-Plus 通过阿里云百炼 DashScope 接口调用，不随本仓库分发。CW-AVIS 数据集通过 Hugging Face 发布，许可证以数据集页面说明为准。
 
-This work was supported by the National Natural Science Foundation of China (Grant No. 62372190).
+本研究得到国家自然科学基金（编号：62372190）资助。
 
-## Citation
+## 引用
 
-If you use EVAIS or CW-AVIS in your research, please cite the paper:
+如果使用 EVAIS 或 CW-AVIS，请引用论文：
 
 ```bibtex
 @article{zhao2026evais,
   title  = {城镇环境下的无人机自主视觉实例搜索：跨天气评测基准集 CW-AVIS 与证据驱动推理框架 EVAIS},
   author = {赵胤植 and 吴雨欣 and 黄旭 and 高振国 and 李洋 and 游政贤},
   year   = {2026},
-  note   = {Manuscript}
+  note   = {待发表}
 }
 ```
 
-The BibTeX entry will be updated when the final publication information is available.
+论文正式发表信息确定后将更新 BibTeX 条目。
