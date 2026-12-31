@@ -1,3 +1,4 @@
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -6,17 +7,20 @@ __pycache__/
 .ruff_cache/
 .venv/
 venv/
+
+# Local configuration and credentials
 .env
 .env.*
 !.env.example
+params.json
+params.local.json
 
-# Generated experiment artifacts
+# Experiment artifacts
 results/
-main/results/
-main/results_*/
+results_*/
 *.log
 
-# Large assets are distributed separately
+# Large assets and datasets (distributed separately)
 data/
 models/
 *.pth

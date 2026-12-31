@@ -1,10 +1,9 @@
 numpy
-opencv-python
 Pillow
-pygame
 requests
 torch
 torchvision
+opencv-python
 
-# GroundingDINO and Segment Anything are installed from their upstream repos;
-# see README.md for the commands and required model checkpoints.
+# GroundingDINO, Segment Anything and CARLA are installed separately.
+# See README.md for installation commands and required model checkpoints.
