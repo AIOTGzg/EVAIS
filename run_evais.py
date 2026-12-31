@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from benchmark import (DIFFICULTIES, dataset, plan, evaluate, summary,
+from benchmark import (DIFFICULTIES, dataset, evaluate, summary,
                        cumulative_success)
 from config import load_config, TIME_LIMIT
 from grounded_sam import GroundedSAM
@@ -17,15 +17,11 @@ def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dataset", type=Path, default=os.getenv("REF_AVS_DATASET_DIR"))
     p.add_argument("--inspect", action="store_true")
-    p.add_argument("--protocol", choices=("search", "comparison", "weather"), default="search")
     p.add_argument("--town")
     p.add_argument("--target")
     p.add_argument("--reference-weather")
     p.add_argument("--search-weather")
     p.add_argument("--difficulty", choices=DIFFICULTIES)
-    p.add_argument("--seed", type=int)
-    p.add_argument("--start-index", type=int)
-    p.add_argument("--skip-night", action="store_true")
     p.add_argument("--config", type=Path)
     p.add_argument("--results", type=Path)
     p.add_argument("--host")
@@ -36,23 +32,20 @@ def arguments():
     args = p.parse_args()
     if not args.dataset:
         p.error("Supply --dataset")
-    if args.protocol != "search" and args.search_weather:
-        p.error("Execution weather is fixed by the requested protocol")
-    if args.start_index is not None and args.start_index < 0:
-        p.error("Expected a non-negative task index")
+    if not args.inspect and not args.search_weather:
+        p.error("Supply --search-weather")
     return args
 
 
 def select_tasks(items, args):
-    jobs = plan(items, args.protocol, args.seed, args.search_weather)
-    matches = [(i, d, w) for i, d, w in jobs
-               if (not args.town or args.town == i.town)
-               and (not args.target or args.target == i.target)
-               and (not args.difficulty or args.difficulty == d)
-               and (not args.reference_weather or args.reference_weather == i.weather)
-               and (not args.skip_night or "night" not in i.weather.lower())]
-    if args.start_index is not None:
-        matches = matches[args.start_index:]
+    if not args.search_weather:
+        raise ValueError("Supply --search-weather")
+    matches = [(item, difficulty, args.search_weather)
+               for item in items for difficulty in DIFFICULTIES
+               if (not args.town or args.town == item.town)
+               and (not args.target or args.target == item.target)
+               and (not args.difficulty or args.difficulty == difficulty)
+               and (not args.reference_weather or args.reference_weather == item.weather)]
     if not matches:
         raise ValueError("No matching tasks")
     return matches
@@ -82,7 +75,7 @@ def main():
                           "images": sum(len(i.paths) for i in items),
                           "tasks": len(items) * len(DIFFICULTIES),
                           "reference_weather": sorted({i.weather for i in items})}))
-        if args.protocol == "search" and not args.search_weather:
+        if not args.search_weather:
             return
     jobs = select_tasks(items, args)
     print("Selected tasks:", len(jobs))

@@ -18,11 +18,11 @@ Given reference images captured at the target site and a text description, EVAIS
 - **Asynchronous dual-path perception:** open-vocabulary detection runs continuously while VLM reasoning is executed asynchronously on selected keyframes, so the UAV keeps flying during inference.
 - **Evidence-driven navigation:** an Instance Evidence Field (IEF) accumulates instance evidence in 3D, and a Residual Observation Field (ROF) tracks where further observation is needed; both guide waypoint selection.
 - **Active verification and rejection memory (AVRM):** the UAV observes a candidate from multiple views to verify its identity, and records rejected candidates to suppress repeated tracking.
-- **Reproducible evaluation:** SR, SPL, ST and AUC, together with two-stage weather protocols and deterministic task sampling.
+- **Evaluation metrics:** SR, SPL, ST and AUC for both individual tasks and aggregated results.
 
 ### Results at a glance
 
-Overall results on the CW-AVIS comparison protocol (500 instance configurations × 3 difficulties; see the paper for details):
+Overall results reported in the paper on CW-AVIS:
 
 | Method | SR (%) | SPL (%) | ST (s) | AUC (%) |
 |---|---:|---:|---:|---:|
@@ -44,15 +44,15 @@ EVAIS improves SR by 21.7% and reduces ST by 17.9% relative to the strongest bas
 
 | File | Description |
 |---|---|
-| `run_evais.py` | Batch entry point: task selection, protocol execution, result writing |
-| `benchmark.py` | CW-AVIS loading, task planning, evaluation and summary metrics |
+| `run_evais.py` | Batch entry point: task selection, execution and result writing |
+| `benchmark.py` | CW-AVIS loading, task selection, evaluation and summary metrics |
 | `search_engine.py` | EVAIS decision loop, call/time budgets, asynchronous keyframes, verification |
 | `maps.py` | IEF accumulation, ROF updates, candidate clustering, exploration gain, rejection mask |
 | `grounded_sam.py` | Grounding DINO detector and shared SAM segmentation wrapper |
 | `vlm.py` | Qwen3-VL-Plus client for phrase generation, keyframe grounding and orbit verification |
 | `geometry.py` | Pose transforms, depth decoding, back-projection, visibility and orbit viewpoints |
 | `simulator.py` | CARLA world, synchronized RGB/depth sensors and UAV motion |
-| `config.py`, `params.example.json` | Public protocol constants, private parameters and validation |
+| `config.py`, `params.example.json` | Public task constants, private parameters and validation |
 | `assets/` | Figures used in this README |
 
 ## Installation
@@ -133,7 +133,7 @@ Reference images, the target description, selected observations and orbit collag
 
 Copy `params.example.json` to a private file (for example `params.json`) and fill in every field. `null` in the template means the value must be supplied by the user. Keep the private file out of version control; `params.json` is already ignored by `.gitignore`.
 
-The public protocol constants are fixed in `config.py`: 1280 × 720 images, 300 s time limit, 30 VLM calls and 12 m/s nominal cruise speed. `delta` is used only by the evaluator to decide whether the submitted position is within the allowed horizontal error.
+The public task constants are fixed in `config.py`: 1280 × 720 images, 300 s time limit, 30 VLM calls and 12 m/s nominal cruise speed. `delta` is used only by the evaluator to decide whether the submitted position is within the allowed horizontal error.
 
 | Parameter | Meaning |
 |---|---|
@@ -179,17 +179,19 @@ python run_evais.py \
   --reference-weather "Clear Noon" --search-weather "Wet Night"
 ```
 
-### Evaluation protocols
+### Task selection
 
-Replace the task filters with one of the following protocols:
+A search task is defined by a target instance, its reference-image weather, a difficulty and the search weather. `--search-weather` is required for an actual run; the other filters are optional:
 
-| Protocol | Description |
+| Option | Description |
 |---|---|
-| `--protocol comparison --seed 0` | Samples 500 instance configurations without replacement, expands each to three difficulties and searches under `Clear Noon`. `--seed` is required for reproducibility. |
-| `--protocol weather` | Uses reference weather in {`Clear Noon`, `Wet Night`, `Hard Rain Sunset`} and searches under all three conditions, forming the 3 × 3 weather combinations. |
-| `--protocol search --search-weather "Clear Noon"` | Expands tasks under a specified search weather; combine with `--town`, `--target`, `--reference-weather`, `--difficulty`, `--skip-night` and `--start-index` as needed. |
+| `--town Town01` | Restrict to one town |
+| `--target 101` | Restrict to one target instance |
+| `--reference-weather "Clear Noon"` | Restrict to reference images captured under one weather |
+| `--search-weather "Wet Night"` | Weather used during search (required) |
+| `--difficulty easy` | Restrict to one difficulty (`easy`, `medium` or `hard`) |
 
-For `comparison` and `weather`, do not pass `--search-weather`: the execution weather is fixed by the protocol. Use `--inspect` with a protocol to check the number of selected tasks before running.
+If no filters are given, all tasks for the specified search weather are run. Use `--inspect` together with `--search-weather` and filters to check the number of selected tasks before running.
 
 ### Outputs
 
@@ -208,12 +210,6 @@ Metrics:
 ![Cumulative success curves](assets/evais_auc_curves.jpg)
 
 *Illustrative cumulative success curves derived from the reported summary metrics; see the paper for the complete tables and analysis.*
-
-## Example cases
-
-![Example search cases](assets/evais_cases.jpg)
-
-*Left: a delivery handover landmark search in which two similar vending machines are distinguished by their surrounding structures. Right: a display-car search where the initial view is occluded by an office building.*
 
 ## Implementation notes
 

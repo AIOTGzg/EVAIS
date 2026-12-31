@@ -4,7 +4,6 @@ from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
-import random
 import re
 
 import numpy as np
@@ -15,7 +14,6 @@ from geometry import Pose
 
 
 DIFFICULTIES = ("easy", "medium", "hard")
-WEATHERS = ("Clear Noon", "Wet Night", "Hard Rain Sunset")
 
 
 @dataclass(frozen=True)
@@ -70,24 +68,6 @@ def dataset(root):
     if not items:
         raise ValueError("Expected CW-AVIS/targets_Town*/*/target.json")
     return items
-
-
-def plan(items, protocol, seed=None, weather=None):
-    """Sample configurations before expanding to difficulties and execution weather."""
-    if protocol == "comparison":
-        if seed is None:
-            raise ValueError("Supply --seed to reproduce sampling")
-        items = random.Random(seed).sample(items, 500)
-        conditions = ("Clear Noon",)
-    elif protocol == "weather":
-        items = [item for item in items if item.weather in WEATHERS]
-        conditions = WEATHERS
-    elif protocol == "search" and weather:
-        conditions = (weather,)
-    else:
-        raise ValueError("Supply --search-weather for search")
-    return [(item, difficulty, condition) for item in items
-            for difficulty in DIFFICULTIES for condition in conditions]
 
 
 def evaluate(result, target_xy, delta):
